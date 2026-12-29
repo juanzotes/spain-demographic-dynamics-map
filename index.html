@@ -28,9 +28,22 @@
             box-shadow: 0 1px 4px rgba(0,0,0,0.3);
             font-size: 13px;
             z-index: 1;
-            max-width: 280px;
+            max-width: 320px;
         }
-        #info h3 { margin: 0 0 4px 0; font-size: 15px; }
+        #info h3 { margin: 0; font-size: 15px; }
+        #info #info-text { margin-top: 4px; }
+        #info.collapsed #info-text { display: none; }
+        /* The title is the button that shows or hides the description */
+        #info-toggle {
+            display: flex; align-items: center; justify-content: space-between; gap: 10px;
+            width: 100%; padding: 0; border: 0; background: none;
+            font: inherit; color: inherit; text-align: left; cursor: pointer;
+        }
+        #info-toggle::after {
+            content: ''; flex: none; width: 7px; height: 7px; margin: 4px 3px 0 0;
+            border: solid #555; border-width: 2px 0 0 2px; transform: rotate(45deg);
+        }
+        #info.collapsed #info-toggle::after { margin: -4px 3px 0 0; transform: rotate(225deg); }
         #info p { margin: 0; color: #555; }
 
         /* --- Legend --- */
@@ -171,7 +184,7 @@
             #info {
                 top: 10px;
                 left: 10px;
-                right: 10px;
+                right: 56px; /* leaves room for the zoom buttons */
                 max-width: none;
                 padding: 8px 12px;
             }
@@ -182,9 +195,9 @@
                 /* top is set dynamically by JS below, right under #info's
                    actual measured height -- a fixed pixel guess kept being
                    wrong on different phone screens */
-                width: calc(100% - 20px);
+                width: auto;
                 left: 10px;
-                right: 10px;
+                right: 56px;
                 transform: none;
             }
             /* Legend (bottom-left) and year control (bottom-right) side by
@@ -223,8 +236,8 @@
 </div>
 
 <div id="info">
-    <h3>Population Change by Municipality</h3>
-    <p>Spain, 1996–2026. Drag the slider to set a start and end year. Zoom out to see the same
+    <h3><button type="button" id="info-toggle" aria-expanded="true" aria-controls="info-text">Population Change by Municipality</button></h3>
+    <p id="info-text">Spain, 1996–2026. Drag the slider to set a start and end year. Zoom out to see the same
     trend aggregated by comarca, province, or autonomous community.
     <br>
     <em style="font-size: 11px;">Data source: Municipal Register of Inhabitants (Padrón Municipal), Instituto Nacional de Estadística (INE).
@@ -266,6 +279,17 @@
             search.style.top = ''; // let the default desktop CSS position apply
         }
     }
+    // Clicking the title shows or hides the description. It starts hidden on
+    // small screens, where the map needs the space, and open elsewhere.
+    function setInfoCollapsed(collapsed) {
+        document.getElementById('info').classList.toggle('collapsed', collapsed);
+        document.getElementById('info-toggle').setAttribute('aria-expanded', String(!collapsed));
+        positionSearchBelowInfo();
+    }
+    document.getElementById('info-toggle').addEventListener('click', () =>
+        setInfoCollapsed(!document.getElementById('info').classList.contains('collapsed')));
+    setInfoCollapsed(window.innerWidth <= 600);
+
     window.addEventListener('load', positionSearchBelowInfo);
     window.addEventListener('resize', positionSearchBelowInfo);
 
