@@ -2,7 +2,7 @@
 
 🗺️ **[Live demo](https://juanzotes.github.io/spain-demographic-dynamics-map/)**
 
-An interactive map of population change across every Spanish municipality, 1996–2025. Drag a
+An interactive map of population change across every Spanish municipality, 1996–2026. Drag a
 free year-range slider to compare any two years and see the annualized growth rate light up
 red (growth) to blue (decline). Zoom out and the same trend re-aggregates automatically by
 comarca, province, or autonomous community — no reload, no server, one `.pmtiles` file.
@@ -19,7 +19,7 @@ Where in Spain is rural depopulation accelerating, and where is it reversing?
 
 ## The data
 
-- **Padrón Municipal de Habitantes (Municipal Register of Inhabitants), 1996–2025.** ~8,132
+- **Padrón Municipal de Habitantes (Municipal Register of Inhabitants), 1996–2026.** ~8,132
   municipalities, annual population counts. Source: [INE (Instituto Nacional de Estadística)](https://www.ine.es).
 - **Administrative hierarchy** (municipality → comarca → province → autonomous community).
   Used to build the 4 zoom-dependent aggregation levels.
@@ -46,7 +46,14 @@ end year, not fixed periods. If variation were pre-computed for one interval len
 color scale would mean something different every time you moved the slider. Instead, the
 tile only carries population-per-year, and the browser computes the **annualized growth
 rate (CAGR)** for whatever two years you select — so a color always means the same thing,
-whether you're comparing 2 years or 29.
+whether you're comparing 2 years or 30.
+
+**Why these class breaks:** the seven classes (±0.5, ±1.5 and ±3% a year) are those that
+[González-Leonardo, Newsham and Rowe (2023)](https://doi.org/10.1111/gean.12357) use for annual
+population change in Spanish municipalities; they smooth the rates over three years.
+[Montalvo et al. (2019)](https://doi.org/10.3390/su11113107) also use ±0.5 and ±3%. Change within
+±0.5% a year counts as stable. The same breaks apply at all four levels, so comarcas, provinces and
+autonomous communities, whose rates vary less, fill fewer classes.
 
 **Why 4 separate zoom-dependent layers instead of one:** an 8,132-municipality choropleth is
 unreadable at a national scale, and a single national CCAA-level view hides all local detail.
